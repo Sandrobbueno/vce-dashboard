@@ -54,7 +54,11 @@ class Regras(unittest.TestCase):
             ])
         self.assertEqual(
             [(i['email'], i['dealer'], i['programa']) for i in pt['incluir']],
-            [('wellington.santos@gotemburgo.com.br', 'gotemburgo', 'lideranca')])
+            [
+                ('wellington.santos@gotemburgo.com.br', 'gotemburgo', 'lideranca'),
+                ('jennifer.santos@gotemburgo.com.br', 'gotemburgo', 'lideranca'),
+                ('lfrancisco@nors.com', 'nors', 'especialistas'),
+            ])
 
     def test_trilha_e_dominio(self):
         cfg = cfg_minimo()
@@ -127,6 +131,17 @@ class Regras(unittest.TestCase):
         cfg['excluir'] = [{'email': 'ana@gmail.com', 'nota': 'saiu'}]
         self.assertEqual(roster.montar_roster(cfg, [dentro]), [])
 
+    def test_incluir_nao_duplica_quem_a_regra_ja_poe(self):
+        cfg = cfg_minimo()
+        cfg['incluir'] = [{'email': 'Ruth.Salina@rieder.com.py', 'nome': 'Outro nome', 'dealer': 'rieder', 'programa': 'expertos', 'nota': 'da exceção'}]
+        row = pessoa('ruth.salina@rieder.com.py', n='Ruth Salina', t=[1298])
+        got = roster.montar_roster(cfg, [row])
+        self.assertEqual(len(got), 1)
+        self.assertEqual(got[0]['email'], 'ruth.salina@rieder.com.py')
+        self.assertEqual(got[0]['nome'], 'Ruth Salina')
+        self.assertEqual(got[0]['programa'], 'expertos')
+        self.assertEqual(got[0]['nota'], 'da exceção')
+
     def test_nota_acompanha_quem_fica(self):
         cfg = cfg_minimo()
         cfg['notas'] = [{'email': 'ruth.salina@rieder.com.py', 'nome': 'Ruth', 'nota': 'contexto'}]
@@ -170,7 +185,7 @@ class ComparacaoDump(unittest.TestCase):
         self.assertEqual(len(es_b), 61)
         self.assertEqual(len(pt_b), 63)
         self.assertEqual(len(es_n), 61)
-        self.assertEqual(len(pt_n), 63)
+        self.assertEqual(len(pt_n), 65)
         def n(pessoas, dealer, prog):
             return sum(1 for p in pessoas if p['dealer'] == dealer and p['programa'] == prog)
         self.assertEqual(n(es_b, 'rieder', 'expertos'), 9)
@@ -178,9 +193,9 @@ class ComparacaoDump(unittest.TestCase):
         self.assertEqual(n(pt_b, 'gotemburgo', 'especialistas'), 9)
         self.assertEqual(n(pt_n, 'gotemburgo', 'especialistas'), 9)
         self.assertEqual(n(pt_b, 'gotemburgo', 'lideranca'), 5)
-        self.assertEqual(n(pt_n, 'gotemburgo', 'lideranca'), 4)
+        self.assertEqual(n(pt_n, 'gotemburgo', 'lideranca'), 5)
         self.assertEqual(n(pt_b, 'nors', 'especialistas'), 19)
-        self.assertEqual(n(pt_n, 'nors', 'especialistas'), 20)
+        self.assertEqual(n(pt_n, 'nors', 'especialistas'), 21)
 
     def test_quem_entra_e_quem_sai(self):
         _, _, add, drop = self._mov('es')
@@ -198,9 +213,7 @@ class ComparacaoDump(unittest.TestCase):
             ('dinamica', 'lideranca', 'dermesson@dinamicaequip.com.br'),
         })
         self.assertEqual(drop, {
-            ('nors', 'especialistas', 'lfrancisco@nors.com'),
             ('nors', 'lideranca', 'lmartins@nors.com'),
-            ('gotemburgo', 'lideranca', 'jennifer.santos@gotemburgo.com.br'),
             ('dinamica', 'lideranca', 'demersson@dinamicaequip.com.br'),
         })
 

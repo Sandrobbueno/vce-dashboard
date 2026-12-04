@@ -239,8 +239,13 @@ def montar_roster(cfg, rows):
     pessoas = []
 
     def acrescentar(email, nome, dealer, programa, nota):
+        """Uma pessoa por e-mail e programa. Incluir e a regra automática não geram duas linhas."""
         chave = (email, programa)
         if chave in vistos:
+            if nota:
+                for p in pessoas:
+                    if (p['email'], p['programa']) == chave and not p['nota']:
+                        p['nota'] = nota
             return
         if dealer not in cfg['dealers'] or programa not in cfg['trilhas']:
             return
