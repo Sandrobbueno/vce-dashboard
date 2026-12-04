@@ -74,8 +74,65 @@
     "leandealers.com",
     "hotscool.com"
   ],
-  "roster_nota": "O relatório não usa mais uma lista fixa de pessoas. O roster sai da extração da Hotscool (matrícula nas trilhas e turmas 2026, dealer pelo domínio do e-mail). Este arquivo só guarda exceções: incluir (e-mail que o domínio não coloca, com dealer e programa), excluir (saída manual) e notas.",
-  "incluir": [],
+  "roster_nota": "O relatório não usa mais uma lista fixa de pessoas. O roster sai da extração da Hotscool (matrícula nas trilhas e turmas 2026, dealer pelo domínio do e-mail). Este arquivo só guarda exceções: incluir (e-mail que o domínio não coloca, ou pessoa mantida por decisão, com dealer e programa), excluir (saída manual) e notas.",
+  "incluir": [
+    {
+      "email": "wquiros@cdm.co.cr",
+      "nome": "Wilson Quiroz",
+      "dealer": "cdm",
+      "programa": "expertos",
+      "nota": "substitui Lindsay Morales (saiu da CDM; troca informada em 10/11/2026). Mantido por decisão de 04/12/2026: a ficha de 30/11 não está no dump."
+    },
+    {
+      "email": "xacevedo@cdm.com.pa",
+      "nome": "Xavier Acevedo",
+      "dealer": "cdm",
+      "programa": "expertos",
+      "nota": "mantido por decisão de 04/12/2026, com o mesmo dealer e programa do roster de 7b1014e; a regra automática da turma 2026 não o coloca"
+    },
+    {
+      "email": "lcordero@cdm.co.cr",
+      "nome": "Leonela Cordero",
+      "dealer": "cdm",
+      "programa": "liderazgo",
+      "nota": "mantida por decisão de 04/12/2026, com o mesmo dealer e programa do roster de 7b1014e; cadastro de 2025, sem a trilha 622"
+    },
+    {
+      "email": "hvictor@cdm.co.cr",
+      "nome": "Herbert Víctor",
+      "dealer": "cdm",
+      "programa": "liderazgo",
+      "nota": "mantido por decisão de 04/12/2026, com o mesmo dealer e programa do roster de 7b1014e; cadastro de 2025, sem a trilha 622"
+    },
+    {
+      "email": "gcalvo@cdm.co.cr",
+      "nome": "Gerardo Calvo",
+      "dealer": "cdm",
+      "programa": "liderazgo",
+      "nota": "mantido por decisão de 04/12/2026, com o mesmo dealer e programa do roster de 7b1014e; cadastro de 2025, sem a trilha 622"
+    },
+    {
+      "email": "rmorales@cdm.co.cr",
+      "nome": "Rainier Morales",
+      "dealer": "cdm",
+      "programa": "liderazgo",
+      "nota": "mantido por decisão de 04/12/2026, com o mesmo dealer e programa do roster de 7b1014e; cadastro de 2025, sem a trilha 622"
+    },
+    {
+      "email": "ramon.bello@ascendum.mx",
+      "nome": "Ramón Bello Rodríguez",
+      "dealer": "ascendum",
+      "programa": "expertos",
+      "nota": "mantido por decisão de 04/12/2026, com o mesmo dealer e programa do roster de 7b1014e; a ficha não tem trilha nem curso de Expertos"
+    },
+    {
+      "email": "rodrigo.miranda@rieder.com.py",
+      "nome": "Rodrigo Miranda",
+      "dealer": "rieder",
+      "programa": "liderazgo",
+      "nota": "mantido por decisão de 04/12/2026, com o mesmo dealer e programa do roster de 7b1014e; cadastro de 2025, sem a trilha 622"
+    }
+  ],
   "excluir": [
     {
       "email": "axel.villalba@rieder.com.py",

@@ -87,8 +87,16 @@
     "leandealers.com",
     "hotscool.com"
   ],
-  "roster_nota": "O relatório não usa mais uma lista fixa de pessoas. O roster sai da extração da Hotscool (matrícula nas trilhas e turmas 2026, dealer pelo domínio do e-mail). Este arquivo só guarda exceções: incluir (e-mail que o domínio não coloca, com dealer e programa), excluir (saída manual) e notas.",
-  "incluir": [],
+  "roster_nota": "O relatório não usa mais uma lista fixa de pessoas. O roster sai da extração da Hotscool (matrícula nas trilhas e turmas 2026, dealer pelo domínio do e-mail). Este arquivo só guarda exceções: incluir (e-mail que o domínio não coloca, ou pessoa mantida por decisão, com dealer e programa), excluir (saída manual) e notas.",
+  "incluir": [
+    {
+      "email": "wellington.santos@gotemburgo.com.br",
+      "nome": "Wellington Pereira Santos",
+      "dealer": "gotemburgo",
+      "programa": "lideranca",
+      "nota": "cadastro de 2025 (LIDLEAN018) com 41% no Liderança Lean; incluído na turma 2026 a pedido do Sandro em 11/11/2026. Mantido em incluir em 04/12/2026."
+    }
+  ],
   "excluir": [
     {
       "email": "nicolly.pletsch@gotemburgo.com.br",

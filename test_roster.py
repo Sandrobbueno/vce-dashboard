@@ -37,8 +37,24 @@ class Regras(unittest.TestCase):
             atual = json.loads((BASE / f'config_{lang}.json').read_text(encoding='utf-8'))
             self.assertEqual(roster.mapa_de_roster(antigo['roster']), roster.mapa_dominios(atual))
             self.assertNotIn('roster', atual)
-            self.assertEqual(atual['incluir'], [])
             self.assertTrue(atual['excluir'])
+        es = json.loads((BASE / 'config_es.json').read_text(encoding='utf-8'))
+        pt = json.loads((BASE / 'config_pt.json').read_text(encoding='utf-8'))
+        self.assertEqual(
+            [(i['email'], i['dealer'], i['programa']) for i in es['incluir']],
+            [
+                ('wquiros@cdm.co.cr', 'cdm', 'expertos'),
+                ('xacevedo@cdm.com.pa', 'cdm', 'expertos'),
+                ('lcordero@cdm.co.cr', 'cdm', 'liderazgo'),
+                ('hvictor@cdm.co.cr', 'cdm', 'liderazgo'),
+                ('gcalvo@cdm.co.cr', 'cdm', 'liderazgo'),
+                ('rmorales@cdm.co.cr', 'cdm', 'liderazgo'),
+                ('ramon.bello@ascendum.mx', 'ascendum', 'expertos'),
+                ('rodrigo.miranda@rieder.com.py', 'rieder', 'liderazgo'),
+            ])
+        self.assertEqual(
+            [(i['email'], i['dealer'], i['programa']) for i in pt['incluir']],
+            [('wellington.santos@gotemburgo.com.br', 'gotemburgo', 'lideranca')])
 
     def test_trilha_e_dominio(self):
         cfg = cfg_minimo()
@@ -98,13 +114,16 @@ class Regras(unittest.TestCase):
         so_lista = roster.montar_roster(cfg, [])
         self.assertEqual(so_lista[0]['email'], 'ana@gmail.com')
         self.assertEqual(so_lista[0]['nota'], 'e-mail pessoal')
-        # ficha sem matrícula: não inventa
-        fora = pessoa('ana@gmail.com', n='Ana', enr=[], t=[])
-        self.assertEqual(roster.montar_roster(cfg, [fora]), [])
+        # ficha sem a matrícula automática: o incluir ainda coloca, com o programa declarado
+        fora = pessoa('ana@gmail.com', n='Ana', enr=[], t=[], cad='2025-02-14', r='Asistente Ventas')
+        got = roster.montar_roster(cfg, [fora])
+        self.assertEqual([(p['email'], p['programa'], p['dealer']) for p in got], [('ana@gmail.com', 'expertos', 'rieder')])
         # ficha matriculada: entra, com o nome da plataforma
         dentro = pessoa('ana@gmail.com', n='Ana Plataforma', t=[1298])
         got = roster.montar_roster(cfg, [dentro])
         self.assertEqual(got[0]['nome'], 'Ana Plataforma')
+        bloqueada = pessoa('ana@gmail.com', n='Ana', t=[1298], st={'status': 2})
+        self.assertEqual(roster.montar_roster(cfg, [bloqueada]), [])
         cfg['excluir'] = [{'email': 'ana@gmail.com', 'nota': 'saiu'}]
         self.assertEqual(roster.montar_roster(cfg, [dentro]), [])
 
@@ -150,8 +169,8 @@ class ComparacaoDump(unittest.TestCase):
         pt_b, pt_n, _, _ = self._mov('pt')
         self.assertEqual(len(es_b), 61)
         self.assertEqual(len(pt_b), 63)
-        self.assertEqual(len(es_n), 53)
-        self.assertEqual(len(pt_n), 62)
+        self.assertEqual(len(es_n), 61)
+        self.assertEqual(len(pt_n), 63)
         def n(pessoas, dealer, prog):
             return sum(1 for p in pessoas if p['dealer'] == dealer and p['programa'] == prog)
         self.assertEqual(n(es_b, 'rieder', 'expertos'), 9)
@@ -159,7 +178,7 @@ class ComparacaoDump(unittest.TestCase):
         self.assertEqual(n(pt_b, 'gotemburgo', 'especialistas'), 9)
         self.assertEqual(n(pt_n, 'gotemburgo', 'especialistas'), 9)
         self.assertEqual(n(pt_b, 'gotemburgo', 'lideranca'), 5)
-        self.assertEqual(n(pt_n, 'gotemburgo', 'lideranca'), 3)
+        self.assertEqual(n(pt_n, 'gotemburgo', 'lideranca'), 4)
         self.assertEqual(n(pt_b, 'nors', 'especialistas'), 19)
         self.assertEqual(n(pt_n, 'nors', 'especialistas'), 20)
 
@@ -170,14 +189,6 @@ class ComparacaoDump(unittest.TestCase):
         })
         self.assertEqual(drop, {
             ('cdm', 'expertos', 'rgonzalez@cdm.com.pa'),
-            ('cdm', 'expertos', 'wquiros@cdm.co.cr'),
-            ('cdm', 'expertos', 'xacevedo@cdm.com.pa'),
-            ('cdm', 'liderazgo', 'gcalvo@cdm.co.cr'),
-            ('cdm', 'liderazgo', 'hvictor@cdm.co.cr'),
-            ('cdm', 'liderazgo', 'lcordero@cdm.co.cr'),
-            ('cdm', 'liderazgo', 'rmorales@cdm.co.cr'),
-            ('ascendum', 'expertos', 'ramon.bello@ascendum.mx'),
-            ('rieder', 'liderazgo', 'rodrigo.miranda@rieder.com.py'),
         })
         _, _, add, drop = self._mov('pt')
         self.assertEqual(add, {
@@ -190,7 +201,6 @@ class ComparacaoDump(unittest.TestCase):
             ('nors', 'especialistas', 'lfrancisco@nors.com'),
             ('nors', 'lideranca', 'lmartins@nors.com'),
             ('gotemburgo', 'lideranca', 'jennifer.santos@gotemburgo.com.br'),
-            ('gotemburgo', 'lideranca', 'wellington.santos@gotemburgo.com.br'),
             ('dinamica', 'lideranca', 'demersson@dinamicaequip.com.br'),
         })
 

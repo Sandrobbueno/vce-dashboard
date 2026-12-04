@@ -15,8 +15,9 @@ Quem entra no relatório de um dealer:
    a pessoa não é tratada como bloqueada.
 4. O domínio não está em `excluir_dominios`.
 
-`incluir` coloca quem o domínio não consegue atribuir (e-mail pessoal), com dealer e
-programa. `excluir` tira alguém à mão. Quem está na trilha de especialistas/expertos
+`incluir` coloca, com dealer e programa declarados, quem o domínio não consegue
+atribuir (e-mail pessoal) e quem fica por decisão mesmo sem a matrícula automática
+da turma 2026. `excluir` tira alguém à mão. Quem está na trilha de especialistas/expertos
 e também na de liderança entra só na liderança; o avanço da outra trilha continua na
 coluna à parte do dashboard.
 
@@ -269,9 +270,7 @@ def montar_roster(cfg, rows):
         row = por_email.get(em)
         if row and bloqueado_ou_inativo(row):
             continue
-        if row and programa not in programas_matriculados(row, cfg):
-            # a ficha existe e não mostra esse programa: o incluir não inventa matrícula
-            continue
+        # o incluir declara dealer e programa: vale mesmo quando a ficha não mostra a matrícula automática
         nome = ((row.get('n') if row else '') or item.get('nome') or '').strip()
         nota = item.get('nota') or notas.get(em, '')
         acrescentar(em, nome, dealer, programa, nota)
