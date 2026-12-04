@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Ação administrativa na Hotscool, a pedido do Sandro (uma ação por execução).
 Uso: HOTSCOOL_KEY_<LANG>=... python3 acao.py --lang pt --nome "X" --email x@y --unidade 2314 --departamento 1799 --cargo 4479 --codigo LID-BR-019 --curso 21427 --programa lideranca --dealer tracbel [--ddd 19 --telefone 995929257]
-Passos: (1) busca por e-mail; (2) cadastra se não existir; (3) matricula no curso; (4) confere; (5) registra em acoes.log e no roster do config.
+Passos: (1) busca por e-mail; (2) cadastra se não existir; (3) matricula no curso; (4) confere; (5) registra em acoes.log.
+O relatório passa a ler o roster na Hotscool. Se o domínio do e-mail não cai em nenhum dealer, a pessoa entra em `incluir` do config (com o dealer e o programa deste pedido). Caso contrário o config não muda: a próxima extração é que a coloca.
 Telefone vai à plataforma mas nunca ao log nem ao repositório."""
 import json, os, sys, pathlib, argparse, datetime, time, urllib.request, urllib.error
+from roster import mapa_dominios
 ap = argparse.ArgumentParser()
 for a in ('lang','nome','email','unidade','departamento','cargo','codigo','curso','programa','dealer'): ap.add_argument('--'+a, required=True)
 ap.add_argument('--verificar', default=''); ap.add_argument('--boasvindas', default='1'); ap.add_argument('--ddd', default=''); ap.add_argument('--telefone', default=''); ap.add_argument('--senha', default='123456')
@@ -51,7 +53,19 @@ resultado.append(f'categorização: {cat.get("nome_unidade")} / {cat.get("nome_d
 linha = f'{datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M")} UTC | {a.lang.upper()} | CADASTRO + MATRICULA | {a.nome} <{email}> | id_aluno {sid} | curso {a.curso} | código {a.codigo} | ' + ' | '.join(resultado) + ' | pedido do Sandro no chat | boas-vindas ' + ('solicitado à plataforma (só vale para cadastro novo)' if a.boasvindas == '1' else 'desligado') + '\n'
 (BASE / 'acoes.log').open('a', encoding='utf-8').write(linha); print(linha)
 cp = BASE / f'config_{a.lang}.json'; cfg = json.loads(cp.read_text(encoding='utf-8'))
-if email not in {p['email'].lower() for p in cfg['roster']}:
-    cfg['roster'].append({'email': email, 'nome': a.nome, 'dealer': a.dealer, 'programa': a.programa})
-    cp.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + '\n', encoding='utf-8'); print('roster atualizado')
+dom = email.split('@')[-1]
+if dom in {d.lower() for d in cfg.get('excluir_dominios') or []}:
+    print(f'domínio {dom} está em excluir_dominios; não entra no relatório')
+elif dom in mapa_dominios(cfg):
+    print(f'domínio {dom} → {mapa_dominios(cfg)[dom]}; entra no relatório na próxima extração, se a matrícula for de um programa 2026')
+else:
+    item = {'email': email, 'nome': a.nome, 'dealer': a.dealer, 'programa': a.programa,
+            'nota': 'incluído pela ação administrativa: o domínio do e-mail não cai em nenhum dealer'}
+    ja_incluir = any((i.get('email') or '').lower() == email and i.get('programa') == a.programa for i in cfg.get('incluir') or [])
+    if not ja_incluir:
+        cfg.setdefault('incluir', []).append(item)
+        cp.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        print('domínio sem dealer; acrescentado em incluir')
+    else:
+        print('já está em incluir')
 sys.exit(0 if ok else 1)

@@ -9,13 +9,17 @@ Só funciona onde api.hotscool.com é alcançável. No ambiente em nuvem do Clau
 liberar o domínio na política de rede da organização (Admin → Capabilities). Enquanto não liberar,
 usar extract.js pelo navegador interno do app (ver ROTINA.md).
 
-Quem entra no dump: todo aluno cujo e-mail está no roster do config.json, mais quem está nas trilhas
-do config (id_trilha) ou tem cargo "Especialistas Lean"/"Lidenrança Lean". O build.py decide quem
-aparece nos dashboards (só o roster); o resto vai para a lista de extras do consolidado.
+Quem entra no dump: quem está nas trilhas do config, tem cargo de Especialistas/Liderança
+(grafias das duas escolas), está matriculado num curso desses programas, ou está em `incluir`.
+O roster do relatório não é mais uma lista no config: `roster.py` decide, a partir deste dump,
+quem aparece no dashboard. O resto segue para os extras do consolidado.
+Também grava, quando a API manda: turma de cada matrícula (`tu`), estado do aluno (`st`) e o
+acesso ao curso (`acc`, de GET students/course/access). É daí que o roster exclui bloqueado/inativo.
 Privacidade: do cadastro só saem id, código, nome, e-mail, datas de cadastro/login, unidade, cargo,
-trilhas, cursos e progresso. CPF, telefone, endereço e nascimento nunca entram no dump.
+trilhas, cursos, turmas, estado de acesso e progresso. CPF, telefone, endereço e nascimento nunca entram.
 """
 import json, os, sys, pathlib, datetime, urllib.request, urllib.error, concurrent.futures as cf
+from roster import no_cohort, sinais
 
 BASE = pathlib.Path(__file__).parent
 LANG = sys.argv[sys.argv.index('--lang') + 1] if '--lang' in sys.argv else 'es'
@@ -46,13 +50,9 @@ def arr(x): return x if isinstance(x, list) else (list(x.values()) if isinstance
 
 courses = get_all('courses/all/')
 students = get_all('students/3/all/')
-roster = {p['email'].lower() for p in cfg['roster']}
-trail_ids = {t['id_trilha'] for t in cfg['trilhas'].values() if t.get('id_trilha')}
-cargos = {'especialistas lean', 'lidenrança lean', 'liderança lean'}  # grafias das duas escolas
-cohort = [s for s in students if (s.get('email') or '').lower() in roster
-          or any(t.get('id_trilha') in trail_ids for t in arr(s.get('trilhas')))
-          or ((s.get('categorizacao') or {}).get('nome_cargo') or '').strip().lower() in cargos]
+cohort = [s for s in students if no_cohort(s, cfg)]
 course_ids = [c['id'] for c in courses]
+prog_courses = {c for t in cfg['trilhas'].values() for c in t['cursos']}
 
 def one(s):
     cat = s.get('categorizacao') or {}; c, cert = {}, {}
@@ -65,10 +65,26 @@ def one(s):
         if pv or done:
             c[str(cid)] = 100 if done else pv
             if done and rc.get('certificado'): cert[str(cid)] = (rc['certificado'][0].get('data') or '')[:10]
-    return {'id': s['id'], 'code': s.get('codigo_externo') or '', 'n': (s.get('nome') or '').strip(), 'em': (s.get('email') or '').lower(),
-            'cad': (s.get('data_cadastro') or '')[:10], 'l': (s.get('ultimo_login') or '')[:10],
-            'u': (cat.get('nome_unidade') or '').strip(), 'r': (cat.get('nome_cargo') or '').strip(),
-            't': [t.get('id_trilha') for t in arr(s.get('trilhas'))], 'enr': [x.get('id_curso') for x in arr(s.get('cursos_matriculados'))], 'c': c, 'cert': cert}
+    acc = {}
+    for x in arr(s.get('cursos_matriculados')):
+        cid = x.get('id_curso') if isinstance(x, dict) else None
+        if cid not in prog_courses:
+            continue
+        try:
+            d = get(f'students/course/access/{s["id"]}/{cid}')
+        except urllib.error.HTTPError:
+            continue
+        if isinstance(d, dict) and (d.get('status') is not None or d.get('descricao')):
+            acc[str(cid)] = {'s': d.get('status'), 'd': (d.get('descricao') or '')[:120]}
+    ficha = sinais(s)
+    row = {'id': s['id'], 'code': s.get('codigo_externo') or '', 'n': ficha['n'], 'em': ficha['em'],
+            'cad': ficha['cad'], 'l': (s.get('ultimo_login') or '')[:10],
+            'u': (cat.get('nome_unidade') or '').strip(), 'r': ficha['r'],
+            't': ficha['t'], 'enr': ficha['enr'], 'c': c, 'cert': cert}
+    if ficha.get('tu'): row['tu'] = ficha['tu']
+    if ficha.get('st'): row['st'] = ficha['st']
+    if acc: row['acc'] = acc
+    return row
 
 with cf.ThreadPoolExecutor(6) as ex:
     rows = list(ex.map(one, cohort))

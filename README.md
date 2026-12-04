@@ -11,6 +11,6 @@ Repositório privado da Lean Dealers. Toda segunda às 07:30 (Brasília) o GitHu
 
 O e-mail aos dealers é enviado **pelo Sandro, à mão**, com o PDF do dealer anexado; `out/<data>/<dealer>_email.html` traz um texto curto em espanhol para copiar. Às 07:51 a tarefa agendada do Claude só confere a rodada, registra os números no doc do projeto e manda um resumo ao Sandro. Regras de cálculo e de confidencialidade: `ROTINA.md`.
 
-**Fonte de verdade** do pipeline: este repositório. `config_es.json` e `config_pt.json` têm roster, dealers e composição das trilhas de cada escola. O Dropbox recebe cópias das saídas.
+**Fonte de verdade** do pipeline: este repositório. `config_es.json` e `config_pt.json` têm dealers, domínios, composição das trilhas e as exceções (`incluir`, `excluir`, `notas`). O roster de cada semana sai da extração da Hotscool (`roster.py`). O Dropbox recebe cópias das saídas.
 
 Rodar à mão: aba **Actions** → "Extração e dashboards semanais (Volvo CE)" → **Run workflow**.

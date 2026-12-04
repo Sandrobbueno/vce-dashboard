@@ -3,7 +3,8 @@
 Gera os dashboards semanais da Formación Lean Volvo CE (um por dealer + consolidado interno).
 
 Uso:  python3 build.py [--date AAAA-MM-DD] [--lang es]
-Lê:   config.json, history/dump_<lang>_*.json (o mais recente é a semana corrente; o anterior é a base do Δ)
+Lê:   config_<lang>.json (trilhas, dealers, exceções), history/dump_<lang>_*.json
+      (o mais recente é a semana corrente e a fonte do roster; o anterior é a base do Δ)
 Grava: out/<data>/<dealer>.html        dashboard completo (impressão/PDF)
        out/<data>/<dealer>_email.html  corpo de e-mail (só tags aceitas pelo conector do Outlook: sem CSS, sem imagens)
        out/<data>/consolidado.html     visão interna (todos os dealers, extras, ausentes)
@@ -11,6 +12,7 @@ Grava: out/<data>/<dealer>.html        dashboard completo (impressão/PDF)
 Regras de cálculo: ver ROTINA.md.
 """
 import json, sys, glob, os, re, html, datetime, pathlib, unicodedata
+from roster import montar_roster
 
 BASE = pathlib.Path(__file__).parent
 LANG = sys.argv[sys.argv.index('--lang') + 1] if '--lang' in sys.argv else 'es'
@@ -73,15 +75,31 @@ ETIQUETA = {
 }
 CSS_EST = {'sin_registro': 'crit', 'sin_acceso': 'ser', 'no_inicio': 'warn', 'en_curso': 'prog', 'concluido': 'good'}
 
+def trilha_ao_lado(prog):
+    """Programa de especialistas/expertos, quando a pessoa entra só na liderança."""
+    if not str(prog).startswith('lider'):
+        return None
+    for k in ('expertos', 'especialistas'):
+        if k in TR:
+            return k
+    return None
+
+def rotulo_extra(outro, lang):
+    if outro == 'expertos':
+        return T['es']['extra']
+    return ('También en ' if lang == 'es' else 'Também em ') + TR[outro]['nome_curto']
+
 cur_ix, prev_ix = index(cur), (index(prev) if prev else {})
+roster = montar_roster(cfg, cur['rows'])  # a plataforma manda; o config só traz exceções
 people = []  # uma linha por pessoa do roster
-for p in cfg['roster']:
+for p in roster:
     em = p['email'].lower(); row = cur_ix.get(em); pr = p['programa']
     av = avance(row, pr); pav = avance(prev_ix.get(em), pr) if prev else None
     ids = [str(c) for c in TR[pr]['cursos']]
     extra = None
-    if pr == 'liderazgo' and row and any(str(c) in row['c'] for c in TR['expertos']['cursos']):
-        extra = avance(row, 'expertos')  # líder que também percorre a trilha Expertos
+    outro = trilha_ao_lado(pr)
+    if outro and row and any(str(c) in row['c'] for c in TR[outro]['cursos']):
+        extra = avance(row, outro)  # líder que também percorre a outra trilha, fora da média dela
     people.append({
         'email': em, 'nome': (row['n'] if row else p['nome']), 'dealer': p['dealer'], 'programa': pr,
         'registrado': row is not None, 'ultimo_acceso': (row.get('l') or '')[:10] if row else '',
@@ -92,7 +110,7 @@ for p in cfg['roster']:
     })
 
 # extras: na plataforma, nas trilhas, fora do roster e fora dos domínios excluídos
-roster_emails = {p['email'].lower() for p in cfg['roster']}
+roster_emails = {p['email'].lower() for p in roster}
 # extras relevantes: fora do roster, mas de um dos dealers configurados e cadastrados a partir do início da turma
 # (as turmas de 2025 de outros dealers ficam de fora: não são objeto deste acompanhamento)
 dealer_units = {d['nome'].lower() for d in DEALERS.values()}
@@ -120,7 +138,7 @@ def serie(dealer, prog):
     pts = []
     for dmp in hist:
         ix = index(dmp); vals = []
-        for p in cfg['roster']:
+        for p in roster:
             if p['dealer'] == dealer and p['programa'] == prog:
                 vals.append(avance(ix.get(p['email'].lower()), prog) or 0)
         pts.append((dmp['ts'][:10], round(sum(vals) / len(vals)) if vals else 0))
@@ -201,7 +219,8 @@ def tabela_pessoas(rows_p, prog, t, lang, mostrar_dealer=False):
     h = '<table><thead><tr>' + (f'<th>Dealer</th>' if mostrar_dealer else '') + f'<th>{t["nombre"]}</th><th>{t["acceso"]}</th>'
     if len(ids) > 1: h += ''.join(f'<th class="c" title="{esc(COURSE_NAME.get(c, c))}">{esc(curto[c])}</th>' for c in ids)
     h += f'<th>{t["avance"]}</th><th class="r">{t["delta"]}</th><th>{t["estado"]}</th>'
-    if prog == 'liderazgo': h += f'<th class="r">{t["extra"]}</th>'
+    outro = trilha_ao_lado(prog)
+    if outro: h += f'<th class="r">{esc(rotulo_extra(outro, lang))}</th>'
     h += '</tr></thead><tbody>'
     for x in sorted(rows_p, key=lambda z: (-(z['avance'] or 0), norm(z['nome']))):
         av = x['avance'] or 0
@@ -211,7 +230,7 @@ def tabela_pessoas(rows_p, prog, t, lang, mostrar_dealer=False):
                 v = x['cursos'][c]; h += f'<td class="c"><span class="cell{" done" if v == 100 else ""}">{v if v else "·"}{"%" if v else ""}</span></td>'
         h += f'<td><span class="bar"><i style="width:{av}%"></i></span><span class="pct">{av}%</span></td><td class="r">{delta_html(x["delta"])}</td>'
         h += f'<td class="est {CSS_EST[x["estado"]]}">{ETIQUETA[lang][x["estado"]]}</td>'
-        if prog == 'liderazgo': h += f'<td class="r cell">{(str(x["extra_expertos"]) + "%") if x["extra_expertos"] is not None else "—"}</td>'
+        if outro: h += f'<td class="r cell">{(str(x["extra_expertos"]) + "%") if x["extra_expertos"] is not None else "—"}</td>'
         h += '</tr>'
     return h + '</tbody></table>'
 
@@ -325,7 +344,7 @@ for dk in DEALERS:
         if achados: sys.exit(f'CONFIDENCIALIDADE: {f.name} menciona {achados}. Saída não gerada.')
 
 # ---------- validação impressa ----------
-print(f'[{LANG}] {DATE} · semana {resumen["semana"]} · dump {os.path.basename(dumps[-1])} · anterior {os.path.basename(dumps[-2]) if prev else "—"}')
+print(f'[{LANG}] {DATE} · semana {resumen["semana"]} · dump {os.path.basename(dumps[-1])} · anterior {os.path.basename(dumps[-2]) if prev else "—"} · roster {len(roster)}')
 for dk in DEALERS:
     for pk, r in resumen['dealers'][dk].items():
         print(f'  {DEALERS[dk]["nome"]:9s} {TR[pk]["nome_curto"]:15s} inscritos {r["inscritos"]:2d} cadastro {r["registrados"]:2d} acessaram {r["con_acceso"]:2d} iniciaram {r["iniciaron"]:2d} concluíram {r["concluyeron"]:2d} avanço {r["avance_prom"]:3d}% cert {r["certificados"]}')
