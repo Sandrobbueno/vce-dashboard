@@ -8,10 +8,10 @@
     "inscritos": 21,
     "registrados": 21,
     "con_acceso": 17,
-    "iniciaron": 12,
-    "concluyeron": 2,
-    "avance_prom": 20,
-    "certificados": 10,
+    "iniciaron": 14,
+    "concluyeron": 3,
+    "avance_prom": 29,
+    "certificados": 17,
     "serie": [
      [
       "2026-10-16",
@@ -47,7 +47,7 @@
      ],
      [
       "2026-12-07",
-      20
+      29
      ]
     ]
    },
@@ -393,10 +393,10 @@
    "inscritos": 45,
    "registrados": 45,
    "con_acceso": 39,
-   "iniciaron": 31,
-   "concluyeron": 6,
-   "avance_prom": 28,
-   "certificados": 40
+   "iniciaron": 33,
+   "concluyeron": 7,
+   "avance_prom": 32,
+   "certificados": 47
   },
   "lideranca": {
    "inscritos": 20,
