@@ -52,13 +52,13 @@
     ]
    },
    "lideranca": {
-    "inscritos": 5,
-    "registrados": 5,
-    "con_acceso": 5,
-    "iniciaron": 2,
-    "concluyeron": 0,
-    "avance_prom": 20,
-    "certificados": 0,
+    "inscritos": 6,
+    "registrados": 6,
+    "con_acceso": 6,
+    "iniciaron": 3,
+    "concluyeron": 1,
+    "avance_prom": 34,
+    "certificados": 1,
     "serie": [
      [
       "2026-10-16",
@@ -82,19 +82,19 @@
      ],
      [
       "2026-11-16",
-      4
+      3
      ],
      [
       "2026-11-23",
-      6
+      5
      ],
      [
       "2026-11-30",
-      14
+      12
      ],
      [
       "2026-12-07",
-      20
+      34
      ]
     ]
    }
@@ -148,49 +148,49 @@
     ]
    },
    "lideranca": {
-    "inscritos": 3,
-    "registrados": 3,
-    "con_acceso": 3,
-    "iniciaron": 3,
-    "concluyeron": 0,
-    "avance_prom": 28,
-    "certificados": 0,
+    "inscritos": 5,
+    "registrados": 5,
+    "con_acceso": 5,
+    "iniciaron": 5,
+    "concluyeron": 2,
+    "avance_prom": 57,
+    "certificados": 2,
     "serie": [
      [
       "2026-10-16",
-      4
+      11
      ],
      [
       "2026-10-19",
-      4
+      11
      ],
      [
       "2026-10-26",
-      4
+      11
      ],
      [
       "2026-11-02",
-      5
+      11
      ],
      [
       "2026-11-09",
-      6
+      12
      ],
      [
       "2026-11-16",
-      14
+      28
      ],
      [
       "2026-11-23",
-      20
+      34
      ],
      [
       "2026-11-30",
-      22
+      53
      ],
      [
       "2026-12-07",
-      28
+      57
      ]
     ]
    }
@@ -399,13 +399,13 @@
    "certificados": 40
   },
   "lideranca": {
-   "inscritos": 17,
-   "registrados": 17,
-   "con_acceso": 14,
-   "iniciaron": 10,
-   "concluyeron": 0,
-   "avance_prom": 19,
-   "certificados": 0
+   "inscritos": 20,
+   "registrados": 20,
+   "con_acceso": 17,
+   "iniciaron": 13,
+   "concluyeron": 3,
+   "avance_prom": 31,
+   "certificados": 3
   }
  }
 }
