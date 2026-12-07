@@ -24,7 +24,7 @@ def cfg_minimo():
 def pessoa(email, **kw):
     base = {'em': email, 'n': kw.get('n', 'Nome'), 'cad': kw.get('cad', '2026-09-18'),
             'r': kw.get('r', 'Especialistas Lean'), 't': kw.get('t', []), 'enr': kw.get('enr', [])}
-    for k in ('tu', 'st', 'acc'):
+    for k in ('tu', 'st', 'acc', 'c'):
         if k in kw:
             base[k] = kw[k]
     return base
@@ -105,6 +105,16 @@ class Regras(unittest.TestCase):
         # um curso bloqueado e outro ativo não tira a pessoa
         misto = pessoa('ruth.salina@rieder.com.py', t=[1298], acc={'24185': {'s': 'ativo', 'd': ''}, '24475': {'s': 'bloqueado', 'd': ''}})
         self.assertEqual(len(roster.montar_roster(cfg, [misto])), 1)
+        # curso concluído com acesso fechado (Bloqueado + 100%) não é aluno inativo
+        concluido = pessoa('ruth.salina@rieder.com.py', t=[1298], c={'24185': 100, '24475': 100},
+                           acc={'24185': {'s': 2, 'd': 'Bloqueado'}, '24475': {'s': 2, 'd': 'Bloqueado'}})
+        self.assertFalse(roster.bloqueado_ou_inativo(concluido))
+        self.assertEqual(len(roster.montar_roster(cfg, [concluido])), 1)
+        # acesso bloqueado sem conclusão continua de fora
+        aberto = pessoa('ruth.salina@rieder.com.py', t=[1298], c={'24185': 40, '24475': 100},
+                        acc={'24185': {'s': 2, 'd': 'Bloqueado'}, '24475': {'s': 2, 'd': 'Bloqueado'}})
+        self.assertTrue(roster.bloqueado_ou_inativo(aberto))
+        self.assertEqual(roster.montar_roster(cfg, [aberto]), [])
 
     def test_excluir_dominios(self):
         cfg = cfg_minimo()
@@ -126,8 +136,10 @@ class Regras(unittest.TestCase):
         dentro = pessoa('ana@gmail.com', n='Ana Plataforma', t=[1298])
         got = roster.montar_roster(cfg, [dentro])
         self.assertEqual(got[0]['nome'], 'Ana Plataforma')
-        bloqueada = pessoa('ana@gmail.com', n='Ana', t=[1298], st={'status': 2})
-        self.assertEqual(roster.montar_roster(cfg, [bloqueada]), [])
+        # incluir explícito vale mesmo com status de aluno bloqueado e sem trilha
+        bloqueada = pessoa('ana@gmail.com', n='Ana', t=[], st={'status': 2}, cad='2025-02-14', r='Asistente Ventas')
+        got = roster.montar_roster(cfg, [bloqueada])
+        self.assertEqual([(p['email'], p['programa']) for p in got], [('ana@gmail.com', 'expertos')])
         cfg['excluir'] = [{'email': 'ana@gmail.com', 'nota': 'saiu'}]
         self.assertEqual(roster.montar_roster(cfg, [dentro]), [])
 
@@ -217,6 +229,32 @@ class ComparacaoDump(unittest.TestCase):
             ('dinamica', 'lideranca', 'demersson@dinamicaequip.com.br'),
         })
 
+
+class Rodada20261207(unittest.TestCase):
+    """Dump de 07/12/2026: curso concluído volta com acesso Bloqueado e a trilha vem vazia."""
+
+    def test_marcelo_jorge_e_wellington(self):
+        cfg = json.loads((BASE / 'config_pt.json').read_text(encoding='utf-8'))
+        dump = json.loads((BASE / 'history' / 'dump_pt_2026-12-07.json').read_text(encoding='utf-8'))
+        es = json.loads((BASE / 'config_es.json').read_text(encoding='utf-8'))
+        dump_es = json.loads((BASE / 'history' / 'dump_es_2026-12-07.json').read_text(encoding='utf-8'))
+        pt = roster.montar_roster(cfg, dump['rows'])
+        espanhol = roster.montar_roster(es, dump_es['rows'])
+        def n(pessoas, dealer, prog):
+            return sum(1 for p in pessoas if p['dealer'] == dealer and p['programa'] == prog)
+        self.assertEqual(len(espanhol), 61)
+        self.assertEqual(len(pt), 65)
+        self.assertEqual(n(pt, 'gotemburgo', 'lideranca'), 5)
+        self.assertEqual(n(pt, 'nors', 'lideranca'), 6)
+        por = {(p['email'], p['programa']) for p in pt}
+        self.assertIn(('wellington.santos@gotemburgo.com.br', 'lideranca'), por)
+        self.assertIn(('marcelo.silveira@gotemburgo.com.br', 'lideranca'), por)
+        self.assertIn(('jobarros@nors.com', 'lideranca'), por)
+        self.assertEqual(sum(1 for p in pt if p['email'] == 'marcelo.silveira@gotemburgo.com.br'), 1)
+        # turma 2025 concluída e bloqueada não entra sozinha
+        antigo = next(r for r in dump['rows'] if r['em'] == 'ecleson.silva@gotemburgo.com.br')
+        self.assertTrue(roster.bloqueado_ou_inativo(antigo))
+        self.assertNotIn(('ecleson.silva@gotemburgo.com.br', 'lideranca'), por)
 
 if __name__ == '__main__':
     unittest.main()

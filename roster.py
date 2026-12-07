@@ -177,8 +177,22 @@ def _acesso_bloqueado(rec):
     return any(tok in d for tok in ('bloqueado', 'blocked', 'inativo', 'inactive'))
 
 
+def _pct(row, cid):
+    progresso = row.get('c') or {}
+    bruto = progresso.get(str(cid), progresso.get(cid))
+    try:
+        return int(bruto) if bruto is not None else None
+    except (TypeError, ValueError):
+        return None
+
+
 def bloqueado_ou_inativo(row):
-    """True só quando a ficha traz o estado. Dump sem `st` e sem `acc` não é bloqueio."""
+    """Aluno bloqueado ou inativo na escola.
+
+    O acesso de um curso já em 100% volta 'Bloqueado' quando a Hotscool fecha o curso
+    concluído. Isso não tira a pessoa. Tira quando a ficha traz status de aluno (`st`)
+    ou quando o acesso bloqueado é de um curso que ela não concluiu.
+    """
     if not row:
         return False
     st = row.get('st')
@@ -187,9 +201,15 @@ def bloqueado_ou_inativo(row):
             if _valor_bloqueado(k, v):
                 return True
     acc = row.get('acc') or {}
-    if isinstance(acc, dict) and acc and all(_acesso_bloqueado(v) for v in acc.values()):
-        return True
-    return False
+    if not isinstance(acc, dict) or not acc:
+        return False
+    bloqueio_sem_conclusao = False
+    for cid, rec in acc.items():
+        if not _acesso_bloqueado(rec):
+            return False
+        if _pct(row, cid) != 100:
+            bloqueio_sem_conclusao = True
+    return bloqueio_sem_conclusao
 
 
 def _lista(cfg, chave):
@@ -273,9 +293,7 @@ def montar_roster(cfg, rows):
         if not em or not dealer or not programa:
             continue
         row = por_email.get(em)
-        if row and bloqueado_ou_inativo(row):
-            continue
-        # o incluir declara dealer e programa: vale mesmo quando a ficha não mostra a matrícula automática
+        # incluir é decisão explícita: vale com trilha vazia e mesmo se o acesso do curso estiver bloqueado
         nome = ((row.get('n') if row else '') or item.get('nome') or '').strip()
         nota = item.get('nota') or notas.get(em, '')
         acrescentar(em, nome, dealer, programa, nota)
