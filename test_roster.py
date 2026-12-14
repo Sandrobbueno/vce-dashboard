@@ -58,6 +58,11 @@ class Regras(unittest.TestCase):
                 ('wellington.santos@gotemburgo.com.br', 'gotemburgo', 'lideranca'),
                 ('jennifer.santos@gotemburgo.com.br', 'gotemburgo', 'lideranca'),
                 ('lfrancisco@nors.com', 'nors', 'especialistas'),
+                ('ecleson.silva@gotemburgo.com.br', 'gotemburgo', 'lideranca'),
+                ('ivone.timm@gotemburgo.com.br', 'gotemburgo', 'lideranca'),
+                ('marcelo.gomes@gotemburgo.com.br', 'gotemburgo', 'lideranca'),
+                ('osmario.laureano@gotemburgo.com.br', 'gotemburgo', 'lideranca'),
+                ('raffael.santos@gotemburgo.com.br', 'gotemburgo', 'lideranca'),
             ])
 
     def test_trilha_e_dominio(self):
@@ -197,7 +202,7 @@ class ComparacaoDump(unittest.TestCase):
         self.assertEqual(len(es_b), 61)
         self.assertEqual(len(pt_b), 63)
         self.assertEqual(len(es_n), 61)
-        self.assertEqual(len(pt_n), 65)
+        self.assertEqual(len(pt_n), 70)
         def n(pessoas, dealer, prog):
             return sum(1 for p in pessoas if p['dealer'] == dealer and p['programa'] == prog)
         self.assertEqual(n(es_b, 'rieder', 'expertos'), 9)
@@ -205,7 +210,7 @@ class ComparacaoDump(unittest.TestCase):
         self.assertEqual(n(pt_b, 'gotemburgo', 'especialistas'), 9)
         self.assertEqual(n(pt_n, 'gotemburgo', 'especialistas'), 9)
         self.assertEqual(n(pt_b, 'gotemburgo', 'lideranca'), 5)
-        self.assertEqual(n(pt_n, 'gotemburgo', 'lideranca'), 5)
+        self.assertEqual(n(pt_n, 'gotemburgo', 'lideranca'), 10)
         self.assertEqual(n(pt_b, 'nors', 'especialistas'), 19)
         self.assertEqual(n(pt_n, 'nors', 'especialistas'), 21)
 
@@ -223,6 +228,11 @@ class ComparacaoDump(unittest.TestCase):
             ('nors', 'especialistas', 'lmartins@nors.com'),
             ('dinamica', 'especialistas', 'gestaoestoque@dinamicaequip.com.br'),
             ('dinamica', 'lideranca', 'dermesson@dinamicaequip.com.br'),
+            ('gotemburgo', 'lideranca', 'ecleson.silva@gotemburgo.com.br'),
+            ('gotemburgo', 'lideranca', 'ivone.timm@gotemburgo.com.br'),
+            ('gotemburgo', 'lideranca', 'marcelo.gomes@gotemburgo.com.br'),
+            ('gotemburgo', 'lideranca', 'osmario.laureano@gotemburgo.com.br'),
+            ('gotemburgo', 'lideranca', 'raffael.santos@gotemburgo.com.br'),
         })
         self.assertEqual(drop, {
             ('nors', 'lideranca', 'lmartins@nors.com'),
@@ -243,18 +253,21 @@ class Rodada20261207(unittest.TestCase):
         def n(pessoas, dealer, prog):
             return sum(1 for p in pessoas if p['dealer'] == dealer and p['programa'] == prog)
         self.assertEqual(len(espanhol), 61)
-        self.assertEqual(len(pt), 65)
-        self.assertEqual(n(pt, 'gotemburgo', 'lideranca'), 5)
+        self.assertEqual(len(pt), 70)
+        self.assertEqual(n(pt, 'gotemburgo', 'lideranca'), 10)
         self.assertEqual(n(pt, 'nors', 'lideranca'), 6)
         por = {(p['email'], p['programa']) for p in pt}
         self.assertIn(('wellington.santos@gotemburgo.com.br', 'lideranca'), por)
         self.assertIn(('marcelo.silveira@gotemburgo.com.br', 'lideranca'), por)
         self.assertIn(('jobarros@nors.com', 'lideranca'), por)
         self.assertEqual(sum(1 for p in pt if p['email'] == 'marcelo.silveira@gotemburgo.com.br'), 1)
-        # turma 2025 concluída e bloqueada não entra sozinha
+        # turma 2025 concluída e bloqueada: o Ecleson entra por incluir (reativado, pedido do Sandro em 14/12/2026)
         antigo = next(r for r in dump['rows'] if r['em'] == 'ecleson.silva@gotemburgo.com.br')
         self.assertTrue(roster.bloqueado_ou_inativo(antigo))
-        self.assertNotIn(('ecleson.silva@gotemburgo.com.br', 'lideranca'), por)
+        self.assertIn(('ecleson.silva@gotemburgo.com.br', 'lideranca'), por)
+        # reativações da Gotemburgo pedidas pelo Sandro em 14/12/2026
+        for em in ('ivone.timm', 'marcelo.gomes', 'osmario.laureano', 'raffael.santos'):
+            self.assertIn((em + '@gotemburgo.com.br', 'lideranca'), por)
 
 if __name__ == '__main__':
     unittest.main()
