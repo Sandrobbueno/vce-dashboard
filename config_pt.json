@@ -109,6 +109,41 @@
       "dealer": "nors",
       "programa": "especialistas",
       "nota": "matriculado em Especialistas Lean 2026 e Comunidade em 03/12/2026, a pedido do Luiz Pozniak"
+    },
+    {
+      "email": "ecleson.silva@gotemburgo.com.br",
+      "nome": "ECLESON CARVALHO DA SILVA",
+      "dealer": "gotemburgo",
+      "programa": "lideranca",
+      "nota": "cadastro de 2025 (LIDLEAN011, turma Liderança Lean VCE 2025-01), reativado na Hotscool em 08/12/2026; incluído no relatório da turma 2026 a pedido do Sandro em 14/12/2026."
+    },
+    {
+      "email": "ivone.timm@gotemburgo.com.br",
+      "nome": "IVONE MARIA TIMM ANDRIGHETO",
+      "dealer": "gotemburgo",
+      "programa": "lideranca",
+      "nota": "cadastro de 2025, reativado na Hotscool em 14/12/2026 a pedido do Sandro"
+    },
+    {
+      "email": "marcelo.gomes@gotemburgo.com.br",
+      "nome": "MARCELO GOMES DA SILVA",
+      "dealer": "gotemburgo",
+      "programa": "lideranca",
+      "nota": "cadastro de 2025, reativado na Hotscool em 14/12/2026 a pedido do Sandro"
+    },
+    {
+      "email": "osmario.laureano@gotemburgo.com.br",
+      "nome": "OSMARIO LAUREANO CELESTINO DE SOUZA",
+      "dealer": "gotemburgo",
+      "programa": "lideranca",
+      "nota": "cadastro de 2025, reativado na Hotscool em 14/12/2026 a pedido do Sandro"
+    },
+    {
+      "email": "raffael.santos@gotemburgo.com.br",
+      "nome": "RAFFAEL FELIPE DOS SANTOS",
+      "dealer": "gotemburgo",
+      "programa": "lideranca",
+      "nota": "cadastro de 2025, reativado na Hotscool em 14/12/2026 a pedido do Sandro"
     }
   ],
   "excluir": [
