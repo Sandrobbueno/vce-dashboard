@@ -10,7 +10,7 @@
     "con_acceso": 18,
     "iniciaron": 15,
     "concluyeron": 6,
-    "avance_prom": 42,
+    "avance_prom": 43,
     "certificados": 31,
     "serie": [
      [
@@ -55,7 +55,7 @@
      ],
      [
       "2026-12-21",
-      42
+      43
      ]
     ]
    },
@@ -65,7 +65,7 @@
     "con_acceso": 6,
     "iniciaron": 3,
     "concluyeron": 2,
-    "avance_prom": 38,
+    "avance_prom": 40,
     "certificados": 2,
     "serie": [
      [
@@ -110,7 +110,7 @@
      ],
      [
       "2026-12-21",
-      38
+      40
      ]
     ]
    }
@@ -121,8 +121,8 @@
     "registrados": 9,
     "con_acceso": 9,
     "iniciaron": 9,
-    "concluyeron": 4,
-    "avance_prom": 71,
+    "concluyeron": 6,
+    "avance_prom": 72,
     "certificados": 23,
     "serie": [
      [
@@ -167,7 +167,7 @@
      ],
      [
       "2026-12-21",
-      71
+      72
      ]
     ]
    },
@@ -458,8 +458,8 @@
    "registrados": 45,
    "con_acceso": 40,
    "iniciaron": 34,
-   "concluyeron": 11,
-   "avance_prom": 40,
+   "concluyeron": 13,
+   "avance_prom": 41,
    "certificados": 62
   },
   "lideranca": {
