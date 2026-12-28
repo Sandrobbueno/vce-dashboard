@@ -189,7 +189,7 @@
     "con_acceso": 9,
     "iniciaron": 9,
     "concluyeron": 3,
-    "avance_prom": 50,
+    "avance_prom": 52,
     "certificados": 3,
     "serie": [
      [
@@ -238,7 +238,7 @@
      ],
      [
       "2026-12-28",
-      50
+      52
      ]
     ]
    }
